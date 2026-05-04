@@ -142,6 +142,23 @@ app.get("/", (req, res) => {
   res.send("Bot running 🚀");
 });
 
+// 📱 Android App endpoint
+app.post("/api/chat", async (req, res) => {
+  const { message, userId } = req.body;
+
+  if (!message || !userId) {
+    return res.status(400).json({ error: "message and userId required" });
+  }
+
+  try {
+    const reply = await agent(userId, message);
+    res.json({ response: reply, success: true });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: "AI failed", success: false });
+  }
+});
+
 // 📩 webhook endpoint
 app.post(`/bot${process.env.TELEGRAM_BOT_TOKEN}`, async (req, res) => {
   const msg = req.body.message;
